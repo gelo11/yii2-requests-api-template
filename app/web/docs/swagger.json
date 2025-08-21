@@ -1,0 +1,133 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Request API",
+    "version": "1.0.0",
+    "description": "API для управления заявками пользователей"
+  },
+  "servers": [
+    {
+      "url": "http://yourdomain.com/index.php"
+    }
+  ],
+  "paths": {
+    "/requests": {
+      "get": {
+        "summary": "Получить список заявок",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Фильтр по статусу: 0 - Active, 1 - Resolved",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Дата начала (Y-m-d H:i:s)",
+            "schema": { "type": "string", "format": "date-time" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Дата окончания (Y-m-d H:i:s)",
+            "schema": { "type": "string", "format": "date-time" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список заявок",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Request" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Создать новую заявку",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Заявка создана",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Request" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/{id}": {
+      "put": {
+        "summary": "Обновить заявку (ответить)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "integer", "enum": [1], "example": 1 },
+                  "comment": { "type": "string", "example": "Ваш вопрос решён." }
+                },
+                "required": ["status", "comment"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Заявка обновлена и email отправлен"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Request": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "email": { "type": "string" },
+          "status": { "type": "string", "enum": ["Active", "Resolved"] },
+          "message": { "type": "string" },
+          "comment": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "CreateRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "email": { "type": "string" },
+          "message": { "type": "string" }
+        },
+        "required": ["name", "email", "message"]
+      }
+    }
+  }
+}
